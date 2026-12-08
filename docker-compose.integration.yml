@@ -1,6 +1,6 @@
 services:
   surrealdb:
-    image: surrealdb/surrealdb:3
+    image: surrealdb/surrealdb:v4.0.2
     ports:
       - "8000:8000"
     command:
