@@ -11,9 +11,7 @@ from ..errors import fail_connection
 from ._socket import TcpSocket
 
 
-@parameter
-def https_built() -> Bool:
-    return is_defined["HTTPS"]()
+comptime HTTPS_BUILT: Bool = is_defined["HTTPS"]()
 
 
 comptime _SSL_CTRL_SET_TLSEXT_HOSTNAME: Int32 = 55
@@ -23,14 +21,14 @@ comptime _SSL_VERIFY_PEER: Int32 = 1
 
 def tls_open_session(host: String, fd: Int32, insecure: Bool) raises -> Tuple[Int, Int]:
     """Returns (ctx, ssl). Raises if `-D HTTPS=1` wasn't set."""
-    comptime if not https_built():
+    comptime if not HTTPS_BUILT:
         fail_connection(
             "https transport requires building with `-D HTTPS=1` and"
             " `-Xlinker -lssl -Xlinker -lcrypto`"
         )
         return Tuple(0, 0)
 
-    comptime if https_built():
+    comptime if HTTPS_BUILT:
         var method = external_call["TLS_client_method", Int]()
         if method == 0:
             fail_connection("TLS_client_method returned null")
@@ -65,7 +63,7 @@ def tls_open_session(host: String, fd: Int32, insecure: Bool) raises -> Tuple[In
 
         # SNI for virtual hosts (SurrealDB Cloud, Cloudflare, etc.).
         var host_c = host
-        var host_ptr = host_c.as_c_string_slice().unsafe_ptr()
+        var host_ptr = host_c.as_c_string_span().ptr()
         _ = external_call["SSL_ctrl", Int](
             ssl,
             _SSL_CTRL_SET_TLSEXT_HOSTNAME,
@@ -87,17 +85,17 @@ def tls_open_session(host: String, fd: Int32, insecure: Bool) raises -> Tuple[In
 
 
 def tls_write_all(ssl: Int, data: Span[UInt8, _]) raises:
-    comptime if not https_built():
+    comptime if not HTTPS_BUILT:
         fail_connection("https not built")
         return
 
-    comptime if https_built():
+    comptime if HTTPS_BUILT:
         var total = 0
         var n = len(data)
         while total < n:
             var sent = external_call["SSL_write", Int32](
                 ssl,
-                data.unsafe_ptr() + total,
+                data.unsafe_ptr().unsafe_offset(total),
                 Int32(n - total),
             )
             if sent <= 0:
@@ -109,11 +107,11 @@ def tls_write_all(ssl: Int, data: Span[UInt8, _]) raises:
 
 
 def tls_read_some(ssl: Int, mut buf: List[UInt8], max_bytes: Int) raises -> Int:
-    comptime if not https_built():
+    comptime if not HTTPS_BUILT:
         fail_connection("https not built")
         return 0
 
-    comptime if https_built():
+    comptime if HTTPS_BUILT:
         var tmp = List[UInt8](capacity=max_bytes)
         for _ in range(max_bytes):
             tmp.append(UInt8(0))
@@ -136,7 +134,7 @@ def tls_read_some(ssl: Int, mut buf: List[UInt8], max_bytes: Int) raises -> Int:
 
 
 def tls_close_session(ssl: Int, ctx: Int):
-    comptime if https_built():
+    comptime if HTTPS_BUILT:
         if ssl != 0:
             _ = external_call["SSL_shutdown", Int32](ssl)
             _ = external_call["SSL_free", Int32](ssl)

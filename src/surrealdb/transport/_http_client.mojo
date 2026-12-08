@@ -2,7 +2,7 @@ from std.collections import List, Optional
 
 from ..errors import fail_connection, fail_protocol
 from ._socket import TcpSocket
-from ._tls import TlsConnection, https_built
+from ._tls import TlsConnection, HTTPS_BUILT 
 from .._bytes import byte_str, bytes_str, byte_at, matches_at, find_bytes
 
 
@@ -71,7 +71,7 @@ def parse_http_url(url: String) raises -> HttpUrl:
             return HttpUrl("", "", UInt16(0), "")
         port = UInt16(p)
 
-    return HttpUrl(scheme, host^, port, path^)
+    return HttpUrl(scheme, host, port, path)
 
 
 
@@ -212,14 +212,14 @@ def _drive_tls(
     timeout_s: Int,
     tls_insecure: Bool,
 ) raises -> List[UInt8]:
-    comptime if not https_built():
+    comptime if not HTTPS_BUILT:
         fail_connection(
             "https transport requires building with `-D HTTPS=1` and"
             " `-Xlinker -lssl -Xlinker -lcrypto`"
         )
         return List[UInt8]()
 
-    comptime if https_built():
+    comptime if HTTPS_BUILT:
         var conn = TlsConnection(
             url.host,
             url.port,

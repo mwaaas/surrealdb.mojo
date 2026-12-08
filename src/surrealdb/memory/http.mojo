@@ -17,7 +17,7 @@ from std.collections import List, Optional
 
 from ..transport._http_client import HttpUrl, parse_http_url
 from ..transport._socket import TcpSocket
-from ..transport._tls import TlsConnection, https_built
+from ..transport._tls import TlsConnection, HTTPS_BUILT
 
 from .errors import fail_transport
 from .._bytes import byte_str, bytes_str, byte_at, matches_at, find_bytes
@@ -89,14 +89,14 @@ def _read_to_eof_tls(
     timeout_s: Int,
     tls_insecure: Bool,
 ) raises -> List[UInt8]:
-    comptime if not https_built():
+    comptime if not HTTPS_BUILT:
         fail_transport(
             "https/wss transport requires building with `-D HTTPS=1` and"
             " `-Xlinker -lssl -Xlinker -lcrypto`"
         )
         return List[UInt8]()
 
-    comptime if https_built():
+    comptime if HTTPS_BUILT:
         var conn = TlsConnection(
             url.host, url.port, timeout_seconds=timeout_s, insecure=tls_insecure
         )
@@ -163,7 +163,7 @@ def http_request(
 
     var te = _header_value(head_str, "transfer-encoding")
     var out_body: List[UInt8]
-    if te and te.value().lower().find("chunked") >= 0:
+    if case .some(te_value) = te_value and case .some(chunked) = te_value.lower().find("chunked") and chunked  >= 0:
         out_body = _dechunk(raw_body)
     else:
         var cl = _header_value(head_str, "content-length")

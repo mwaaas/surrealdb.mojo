@@ -16,7 +16,7 @@ from ._socket import (
     tcp_write_all,
 )
 from ._tls import (
-    https_built,
+    HTTPS_BUILT,
     tls_close_session,
     tls_open_session,
     tls_read_some,
@@ -94,7 +94,7 @@ struct WebSocketTransport(Copyable, Movable):
             is_tls = True
             default_port = UInt16(443)
             rest = byte_str(self.endpoint, 6, self.endpoint.byte_length())
-            comptime if not https_built():
+            comptime if not HTTPS_BUILT:
                 fail_connection(
                     "wss:// transport requires building with `-D HTTPS=1`"
                     " and `-Xlinker -lssl -Xlinker -lcrypto`"
@@ -139,7 +139,7 @@ struct WebSocketTransport(Copyable, Movable):
 
         self.fd = tcp_connect_fd(host, port, timeout_seconds=30)
         if is_tls:
-            comptime if https_built():
+            comptime if HTTPS_BUILT:
                 var pair = tls_open_session(host, self.fd, self.tls_insecure)
                 self.tls_ctx = pair[0]
                 self.tls_ssl = pair[1]
@@ -237,14 +237,14 @@ struct WebSocketTransport(Copyable, Movable):
     # ----- internals -----------------------------------------------------
 
     def _raw_write(mut self, data: Span[UInt8, _]) raises:
-        comptime if https_built():
+        comptime if HTTPS_BUILT:
             if self.tls_ssl != 0:
                 tls_write_all(self.tls_ssl, data)
                 return
         tcp_write_all(self.fd, data)
 
     def _raw_read(mut self, mut buf: List[UInt8], max_bytes: Int) raises -> Int:
-        comptime if https_built():
+        comptime if HTTPS_BUILT:
             if self.tls_ssl != 0:
                 return tls_read_some(self.tls_ssl, buf, max_bytes)
         return tcp_read_some(self.fd, buf, max_bytes)
@@ -292,10 +292,11 @@ struct WebSocketTransport(Copyable, Movable):
         for i in range(status_eol):
             status_line_bytes.append(raw[i])
         var status_line = String(unsafe_from_utf8=Span(status_line_bytes))
-        if status_line.find("101") < 0:
-            fail_connection(
-                "websocket handshake failed: " + status_line
-            )
+        if case .some(status_101) = status_line.find("101"):
+            if status_101 < 0:
+                fail_connection(
+                    "websocket handshake failed: " + status_line
+                )
 
         for i in range(header_end, len(raw)):
             self.receive_buffer.append(raw[i])
@@ -340,7 +341,7 @@ struct WebSocketTransport(Copyable, Movable):
 
     def _queue_notification(mut self, var payload: List[UInt8]):
         if self.format == "json":
-            var notif = _json_parse_notification(payload^)
+            var notif = _json_parse_notification(payload)
             if notif:
                 self.pending_notifications.append(notif.value().copy())
         else:
@@ -415,9 +416,10 @@ def _cbor_is_notification(payload: List[UInt8]) -> Bool:
 def _json_first_id(payload: List[UInt8]) -> String:
     var s = String(unsafe_from_utf8=Span(payload))
     var p = s.find('"id":')
-    if p < 0:
+    
+    if p and p.value() < 0:
         return ""
-    var i = p + 5
+    var i = p.value() + 5
     while i < s.byte_length() and (matches_at(s, i, " ") or matches_at(s, i, "\t")):
         i += 1
     if i >= s.byte_length() or not matches_at(s, i, '"'):
@@ -433,9 +435,10 @@ def _json_first_id(payload: List[UInt8]) -> String:
 def _json_envelope_id(payload: List[UInt8]) -> Optional[String]:
     var s = String(unsafe_from_utf8=Span(payload))
     var p = s.find('"id":')
-    if p < 0:
-        return None
-    var i = p + 5
+    if case .some(p_value) = p:
+        if p_value < 0:
+            return None
+    var i = p.value() + 5
     while i < s.byte_length() and (matches_at(s, i, " ") or matches_at(s, i, "\t")):
         i += 1
     if i + 4 <= s.byte_length() and matches_at(s, i, "null"):
@@ -452,7 +455,9 @@ def _json_envelope_id(payload: List[UInt8]) -> Optional[String]:
 
 def _json_is_notification(payload: List[UInt8]) -> Bool:
     var s = String(unsafe_from_utf8=Span(payload))
-    return s.find('"id":null') >= 0
+    if s.find('"id":null'):
+        return True
+    return False
 
 
 def _json_parse_notification(payload: List[UInt8]) -> Optional[LiveNotificationRaw]:
@@ -461,23 +466,24 @@ def _json_parse_notification(payload: List[UInt8]) -> Optional[LiveNotificationR
     # Pulls query id and action; record_raw is the whole payload.
     var s = String(unsafe_from_utf8=Span(payload))
     var result_pos = s.find('"result":')
-    if result_pos < 0:
+    if result_pos and  result_pos.value() < 0:
         return None
-    var query_id = _extract_string_field(s, result_pos, "id")
-    var action = _extract_string_field(s, result_pos, "action")
+    var result_pos_value  = result_pos.value()
+    var query_id = _extract_string_field(s, result_pos_value, "id") 
+    var action = _extract_string_field(s, result_pos_value, "action")
     if action.byte_length() == 0:
         action = "UPDATE"
     return Optional(LiveNotificationRaw(
-        query_id=query_id^, action=action^, record_raw=payload.copy()
+        query_id=query_id, action=action, record_raw=payload.copy()
     ))
 
 
 def _extract_string_field(s: String, start: Int, field: String) -> String:
     var needle = String('"') + field + '":"'
     var p = s.find(needle, start)
-    if p < 0:
+    if p and p.value() < 0:
         return ""
-    var i = p + needle.byte_length()
+    var i = p.value() + needle.byte_length()
     var out = String("")
     while i < s.byte_length() and not matches_at(s, i, '"'):
         out += byte_str(s, i, i + 1)

@@ -55,17 +55,11 @@ def _resolve_ipv4(host: String) raises -> Tuple[UInt8, UInt8, UInt8, UInt8]:
         return literal.value()
 
     var host_c = host
-    var hp = host_c.as_c_string_slice().unsafe_ptr()
+    var hp = host_c.as_c_string_span().ptr()
 
     var result_addr: Int = 0
-    var anchor1: Int = 0
-    var anchor2: Int = 0
-    var null_ptr1 = Pointer(to=anchor1).unsafe_bitcast[UInt8]() - Int(
-        Pointer(to=anchor1)
-    )
-    var null_ptr2 = Pointer(to=anchor2).unsafe_bitcast[UInt8]() - Int(
-        Pointer(to=anchor2)
-    )
+    var null_ptr1 = 0
+    var null_ptr2 = 0
     var rc = external_call["getaddrinfo", Int32](
         hp,
         null_ptr1,
@@ -84,25 +78,25 @@ def _resolve_ipv4(host: String) raises -> Tuple[UInt8, UInt8, UInt8, UInt8]:
     var node_addr = result_addr
     while node_addr != 0:
         var node_anchor: Int = 0
-        var node = Pointer(to=node_anchor).unsafe_bitcast[UInt8]() + (
+        var node = Pointer(to=node_anchor).unsafe_bitcast[UInt8]().unsafe_offset(
             node_addr - Int(Pointer(to=node_anchor))
         )
-        var family = Int(node.bitcast[Int32]()[1])  # ai_family
+        var family = Int(node.unsafe_bitcast[Int32]()[unsafe_offset=1])  # ai_family
         if family == Int(_AF_INET):
             var addr_word_anchor: Int = 0
-            var addr_word_ptr = node + ai_addr_offset
-            var addr_word = addr_word_ptr.bitcast[Int]()[0]
+            var addr_word_ptr = node.unsafe_offset(ai_addr_offset)
+            var addr_word = addr_word_ptr.unsafe_bitcast[Int]()[unsafe_offset=0]
             if addr_word != 0:
-                var sa = Pointer(to=addr_word_anchor).unsafe_bitcast[UInt8]() + (
+                var sa = Pointer(to=addr_word_anchor).unsafe_bitcast[UInt8]().unsafe_offset(
                     addr_word - Int(Pointer(to=addr_word_anchor))
                 )
-                var b0 = sa[4]
-                var b1 = sa[5]
-                var b2 = sa[6]
-                var b3 = sa[7]
+                var b0 = sa[unsafe_offset=4]
+                var b1 = sa[unsafe_offset=5]
+                var b2 = sa[unsafe_offset=6]
+                var b3 = sa[unsafe_offset=7]
                 _ = external_call["freeaddrinfo", NoneType](result_addr)
                 return Tuple(b0, b1, b2, b3)
-        var next_word = (node + 40).unsafe_bitcast[Int]()[0]  # ai_next
+        var next_word = node.unsafe_offset(40).unsafe_bitcast[Int]()[unsafe_offset=0]  # ai_next
         node_addr = next_word
 
     if result_addr != 0:
@@ -192,7 +186,7 @@ def tcp_write_all(fd: Int32, data: Span[UInt8, _]) raises:
     while total < n:
         var sent = external_call["send", Int64](
             fd,
-            data.unsafe_ptr() + total,
+            data.unsafe_ptr().unsafe_offset(total),
             Int64(n - total),
             Int32(0),
         )

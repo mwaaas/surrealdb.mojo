@@ -79,7 +79,7 @@ struct RequestBuilder(Copyable, Movable):
         return RpcRequest(
             id=self.new_id(),
             method=method,
-            params=params^,
+            params=params,
             session=session,
             txn=txn,
         )

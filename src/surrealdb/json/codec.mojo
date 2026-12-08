@@ -301,4 +301,4 @@ def _parse_error_object(s: String, start: Int, stop: Int) -> Optional[RpcErrorOb
                 i += 1
         except:
             break
-    return Optional(RpcErrorObject(code, message^))
+    return Optional(RpcErrorObject(code, message))
