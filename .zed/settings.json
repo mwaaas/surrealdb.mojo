@@ -1,0 +1,11 @@
+{
+  "lsp": {
+    "mojo-lsp-server": {
+      "binary": {
+        "path": "/app/scripts/mojo-lsp-pixi",
+        "arguments": []
+      },
+      "initialization_options": {}
+    }
+  }
+}

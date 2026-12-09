@@ -1,0 +1,10 @@
+[
+  {
+    "label": "Setup Pixi PATH",
+    "command": "line='export PATH=\"/app/scripts:/app/.pixi/envs/default/bin:/root/.pixi/bin:$PATH\"'; grep -qxF \"$line\" \"$HOME/.bashrc\" || printf '%s\\n' \"$line\" >> \"$HOME/.bashrc\"; export PATH=\"/app/scripts:/app/.pixi/envs/default/bin:/root/.pixi/bin:$PATH\"; hash -r; pixi --version",
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "use_new_terminal": true,
+    "allow_concurrent_runs": false,
+    "reveal": "always"
+  }
+]

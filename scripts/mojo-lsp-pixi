@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+
+cd /app
+
+exec /root/.pixi/bin/pixi run \
+    /app/.pixi/envs/default/bin/mojo-lsp-server \
+    "$@"

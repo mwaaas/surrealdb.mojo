@@ -1,0 +1,37 @@
+{
+    "name": "surrealdb.mojo",
+    "build": {
+        "dockerfile": "Dockerfile",
+        "context": ".."
+    },
+    "containerEnv": {
+        "UV_PROJECT_ENVIRONMENT": "/app/.venv"
+    },
+    "workspaceFolder": "/app",
+    "workspaceMount": "source=${localWorkspaceFolder},target=/app,type=bind,consistency=cached",
+    
+    "mounts": [
+        "source=bagayi_topology_venv,target=/app/.venv,type=volume",
+        "source=${localEnv:HOME}/.gitconfig,target=/root/.gitconfig,type=bind,readonly"
+    ],
+    "features": {
+        "ghcr.io/devcontainers/features/git:1": {},
+        "ghcr.io/devcontainers/features/docker-outside-of-docker:1": {
+          "moby": false
+        }
+    },
+    "remoteEnv": {
+        "PATH": "/app/scripts:/app/.pixi/envs/default/bin:/root/.pixi/bin:${containerEnv:PATH}",
+        "LOCAL_WORKSPACE_FOLDER": "${localWorkspaceFolder}"
+    },
+    // "postCreateCommand": "uv sync --locked",
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "ms-python.python",
+                "ms-toolsai.jupyter",
+                "modular-mojotools.vscode-mojo"
+            ]
+        }
+    }
+}
