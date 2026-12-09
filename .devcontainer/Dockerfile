@@ -3,7 +3,7 @@ FROM python:3.15.2-slim-trixie
 COPY --from=ghcr.io/astral-sh/uv:0.11.26 /uv /uvx /bin/
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends git curl\
+    && apt-get install -y --no-install-recommends git curl build-essential\
     && rm -rf /var/lib/apt/lists/*
 
 RUN curl -fsSL https://pixi.sh/install.sh | sh
