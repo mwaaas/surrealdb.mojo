@@ -67,7 +67,7 @@ struct RequestBuilder(Copyable, Movable):
                     out.append(b)
             out.append(UInt8(0x5D))  # ]
             return out^
-        return self.cbor.encode_array(items^)
+        return self.cbor.encode_array(items)
 
     def make(
         mut self,

@@ -19,8 +19,8 @@ cleanup() {
 trap cleanup EXIT
 
 if command -v surreal >/dev/null 2>&1; then
-  echo "Using local SurrealDB CLI ($(surreal version 2>&1 | head -n1))"
-  surreal start \
+  echo "Using local SurrealDB CLI ($(surreal db version 2>&1 | head -n1))"
+  surreal db start \
     --bind 127.0.0.1:8000 \
     --user root \
     --pass root \

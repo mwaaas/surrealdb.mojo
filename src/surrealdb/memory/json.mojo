@@ -142,7 +142,7 @@ struct JsonValue(Copyable, Movable, Deinitable):
 # --------------------------------------------------------------------------- #
 
 
-def parse_json(s: String) -> JsonValue:
+def parse_json(s: String) raises -> JsonValue:
     var pair = _parse_value(s, _skip_ws(s, 0))
     return pair[0].copy()
 
@@ -158,7 +158,7 @@ def _skip_ws(s: String, start: Int) -> Int:
     return i
 
 
-def _parse_value(s: String, start: Int) -> Tuple[JsonValue, Int]:
+def _parse_value(s: String, start: Int) raises -> Tuple[JsonValue, Int]:
     var i = _skip_ws(s, start)
     if i >= s.byte_length():
         return Tuple(JsonValue.null(), i)
@@ -179,7 +179,7 @@ def _parse_value(s: String, start: Int) -> Tuple[JsonValue, Int]:
     return _parse_number(s, i)
 
 
-def _parse_object(s: String, start: Int) -> Tuple[JsonValue, Int]:
+def _parse_object(s: String, start: Int) raises -> Tuple[JsonValue, Int]:
     var v = JsonValue()
     v.kind = "object"
     var i = start + 1  # past '{'
@@ -201,7 +201,7 @@ def _parse_object(s: String, start: Int) -> Tuple[JsonValue, Int]:
     return Tuple(v^, i)
 
 
-def _parse_array(s: String, start: Int) -> Tuple[JsonValue, Int]:
+def _parse_array(s: String, start: Int) raises -> Tuple[JsonValue, Int]:
     var v = JsonValue()
     v.kind = "array"
     var i = start + 1  # past '['
@@ -235,7 +235,7 @@ def _parse_number(s: String, start: Int) -> Tuple[JsonValue, Int]:
     return Tuple(JsonValue.number((byte_str(s, start, i))), i)
 
 
-def _parse_string(s: String, start: Int) -> Tuple[String, Int]:
+def _parse_string(s: String, start: Int) raises -> Tuple[String, Int]:
     if start >= s.byte_length() or not matches_at(s, start, '"'):
         return Tuple(String(""), start)
     var i = start + 1
@@ -299,7 +299,7 @@ def _parse_string(s: String, start: Int) -> Tuple[String, Int]:
     return Tuple(out^, i)
 
 
-def _parse_hex4(h: String) -> Int:
+def _parse_hex4(h: String) raises -> Int:
     var value = 0
     for i in range(h.byte_length()):
         var c = byte_str(h, i, i + 1)

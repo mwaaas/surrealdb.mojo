@@ -449,7 +449,7 @@ def _header(conn: Connection, name: String) -> String:
 
 
 def test_auth_uses_bearer_not_the_api_key_header() raises:
-    """securitySchemes.api_key is {type: http, scheme: bearer}. An earlier
+    """SecuritySchemes.api_key is {type: http, scheme: bearer}. An earlier
     revision of the API took a raw `API-KEY` header; the server no longer
     reads it, so sending that spelling authenticates nothing."""
     var conn = Connection("https://example.invalid", "sp-abc-secret")

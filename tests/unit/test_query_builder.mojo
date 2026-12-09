@@ -144,7 +144,7 @@ def test_unknown_output_clause_raises() raises:
 
 
 def test_delete_defaults_to_return_before() raises:
-    """surrealdb.js returns the removed rows by default."""
+    """Surrealdb.js returns the removed rows by default."""
     var c = _client()
     var q = c.delete(SurrealValue.table("user")).compile()
     assert_equal(q.query, "DELETE $bind__0 RETURN BEFORE")

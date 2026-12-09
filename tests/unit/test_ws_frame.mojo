@@ -36,7 +36,7 @@ def test_build_medium_frame_uses_2byte_length() raises:
     var payload = List[UInt8]()
     for _ in range(200):
         payload.append(UInt8(0xAA))
-    var frame = build_client_frame(OPCODE_BINARY, payload^)
+    var frame = build_client_frame(OPCODE_BINARY, payload)
     assert_equal(frame[0], UInt8(0x82))
     # mask(1) + len_marker(126) = 0xFE
     assert_equal(frame[1], UInt8(0xFE))

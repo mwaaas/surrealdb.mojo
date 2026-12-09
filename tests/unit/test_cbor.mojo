@@ -80,7 +80,7 @@ def test_encode_null_helper() raises:
 
 
 def test_decode_renders_record_id_as_table_colon_id() raises:
-    """tag(8, ["car", "a"]) should render as `car:a`, not the raw tag form."""
+    """SurrealDB's tag(8, ["car", "a"]) should render as `car:a`, not the raw tag form."""
     var codec = CborCodec()
     var payload = List[UInt8]()
     payload.append(UInt8(0xC8))  # tag 8 (RECORD_ID)
@@ -105,7 +105,7 @@ def test_decode_renders_none_tag_as_keyword() raises:
 
 
 def test_decode_renders_uuid_tag_as_inner_string() raises:
-    """tag(9, "deadbeef") should render as just the inner string."""
+    """SurrealDB's tag(9, "deadbeef") should render as just the inner string."""
     var codec = CborCodec()
     var payload = List[UInt8]()
     payload.append(UInt8(0xC9))  # tag 9 (UUID_STRING)

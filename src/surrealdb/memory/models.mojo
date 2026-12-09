@@ -137,7 +137,7 @@ def parse_query_result(body: String) raises -> QueryResult:
     return QueryResult(parse_json(body))
 
 
-def parse_facts_result(body: String) -> FactsResult:
+def parse_facts_result(body: String) raises -> FactsResult:
     return FactsResult(parse_json(body))
 
 
@@ -145,7 +145,7 @@ def parse_facts_batch_result(body: String) -> FactsBatchResult:
     return FactsBatchResult(parse_json(body))
 
 
-def parse_chat_result(body: String) -> ChatResult:
+def parse_chat_result(body: String) raises -> ChatResult:
     return ChatResult(parse_json(body))
 
 
@@ -153,7 +153,7 @@ def parse_forget_result(body: String) raises -> ForgetResult:
     return ForgetResult(parse_json(body))
 
 
-def parse_upload_result(body: String) -> UploadResult:
+def parse_upload_result(body: String) raises -> UploadResult:
     return UploadResult(parse_json(body))
 
 
@@ -272,7 +272,7 @@ def parse_consolidate_result(body: String) raises -> ConsolidateResult:
     return ConsolidateResult(parse_json(body))
 
 
-def parse_reflect_result(body: String) -> ReflectResult:
+def parse_reflect_result(body: String) raises -> ReflectResult:
     return ReflectResult(parse_json(body))
 
 
@@ -284,7 +284,7 @@ def parse_context_query_result(body: String) raises -> ContextQueryResult:
     return ContextQueryResult(parse_json(body))
 
 
-def parse_whoami_result(body: String) -> WhoamiResult:
+def parse_whoami_result(body: String) raises -> WhoamiResult:
     return WhoamiResult(parse_json(body))
 
 
@@ -296,5 +296,5 @@ def parse_profile_result(body: String) -> ProfileResult:
     return ProfileResult(parse_json(body))
 
 
-def parse_audit_result(body: String) -> AuditResult:
+def parse_audit_result(body: String) raises -> AuditResult:
     return AuditResult(parse_json(body))

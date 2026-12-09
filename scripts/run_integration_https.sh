@@ -32,7 +32,7 @@ openssl req -x509 -newkey rsa:2048 -keyout "${KEY}" -out "${CERT}" \
   >/dev/null 2>&1
 
 # Start SurrealDB with TLS on port 8443.
-surreal start \
+surreal db start \
   --bind 127.0.0.1:8443 \
   --user root --pass root \
   --web-crt "${CERT}" --web-key "${KEY}" \

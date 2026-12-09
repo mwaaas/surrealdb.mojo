@@ -137,12 +137,12 @@ def test_ws_transaction_commit_persists() raises:
     var sel = reader.query("SELECT * FROM person;")
     assert_true(sel.is_ok())
     var raw = sel.result.value() if sel.result else String("")
-    assert_true(raw.find("person:alice") >= 0)
-    assert_true(raw.find("person:bob") >= 0)
+    assert_true(raw.find("person:alice").value() >= 0)
+    assert_true(raw.find("person:bob").value() >= 0)
 
 
 def test_ws_transaction_cancel_rolls_back() raises:
-    """cancel() drops the buffered statements before they're sent, so a
+    """Cancel() drops the buffered statements before they're sent, so a
     later SELECT must not see the row."""
     var client = _ws_client_root()
     _ = client.query("REMOVE TABLE widget;")
@@ -155,7 +155,7 @@ def test_ws_transaction_cancel_rolls_back() raises:
     var sel = reader.query("SELECT * FROM widget;")
     assert_true(sel.is_ok())
     var raw = sel.result.value() if sel.result else String("")
-    assert_true(raw.find("widget:gizmo") < 0)
+    assert_false(raw.find("widget:gizmo"))
 
 
 def test_http_transaction_via_handle() raises:
@@ -174,8 +174,8 @@ def test_http_transaction_via_handle() raises:
     var sel = reader.query("SELECT * FROM car;")
     assert_true(sel.is_ok())
     var raw = sel.result.value() if sel.result else String("")
-    assert_true(raw.find("car:a") >= 0)
-    assert_true(raw.find("car:b") >= 0)
+    assert_true(raw.find("car:a").value() >= 0)
+    assert_true(raw.find("car:b").value() >= 0)
 
 
 def test_http_transaction_multi_commit_persists() raises:
@@ -193,8 +193,8 @@ def test_http_transaction_multi_commit_persists() raises:
     var sel = reader.query("SELECT * FROM truck;")
     assert_true(sel.is_ok())
     var raw = sel.result.value() if sel.result else String("")
-    assert_true(raw.find("truck:a") >= 0)
-    assert_true(raw.find("truck:b") >= 0)
+    assert_true(raw.find("truck:a").value() >= 0)
+    assert_true(raw.find("truck:b").value() >= 0)
 
 
 def test_http_transaction_inline_cancel_rolls_back() raises:
@@ -212,7 +212,7 @@ def test_http_transaction_inline_cancel_rolls_back() raises:
     var sel = reader.query("SELECT * FROM bolt;")
     assert_true(sel.is_ok())
     var raw = sel.result.value() if sel.result else String("")
-    assert_true(raw.find("bolt:x") < 0)
+    assert_false(raw.find("bolt:x"))
 
 
 def main() raises:

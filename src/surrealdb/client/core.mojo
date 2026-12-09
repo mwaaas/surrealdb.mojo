@@ -556,7 +556,7 @@ struct AsyncTransactionHandle(Copyable, Movable):
     def commit(mut self) raises -> RpcResponse:
         var stmts = self.statements.copy()
         self.statements = List[String]()
-        return self.client.transaction_multi(stmts^, session=self.session_id)
+        return self.client.transaction_multi(stmts, session=self.session_id)
 
     def cancel(mut self):
         # Nothing was sent; drop the buffered work.

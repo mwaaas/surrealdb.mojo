@@ -3,7 +3,7 @@ name = "surrealdb-mojo"
 authors = ["surrealdb-mojo contributors"]
 channels = [
   "conda-forge",
-  "https://conda.modular.com/max",
+  "https://conda.modular.com/max-nightly",
   "https://repo.prefix.dev/modular-community",
   "https://repo.prefix.dev/mojo-community",
 ]
@@ -22,7 +22,7 @@ fmt = "mojo format src tests"
 ci = { depends-on = ["check", "test-unit"] }
 
 [dependencies]
-mojo = ">=1.0.0,<2"
+mojo = "*"
 # OpenSSL provides libssl/libcrypto for the SDK's HTTPS transport. The
 # SDK uses external_call to bind the symbols at JIT/link time, so it
 # must be present in the pixi environment for both `mojo` runs and

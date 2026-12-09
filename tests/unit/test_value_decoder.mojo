@@ -63,7 +63,7 @@ def test_decode_array() raises:
     var items = List[List[UInt8]]()
     items.append(codec.encode_int(1))
     items.append(codec.encode_int(2))
-    var payload = codec.encode_array(items^)
+    var payload = codec.encode_array(items)
     var v = decoder.decode(payload)
     assert_equal(v.kind, "array")
     assert_equal(len(v.array_items), 2)

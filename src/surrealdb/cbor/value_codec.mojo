@@ -68,7 +68,7 @@ def read_head(payload: List[UInt8], at: Int) -> CborHead:
     if info < 24:
         return CborHead(major, info, info, cursor, True)
 
-    var width = 0
+    var width: Int;
     if info == 24:
         width = 1
     elif info == 25:

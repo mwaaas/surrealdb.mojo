@@ -34,7 +34,7 @@ struct ChatChunk(Copyable, Movable):
         self.raw = raw
 
 
-def parse_sse(text: String) -> List[ChatChunk]:
+def parse_sse(text: String) raises -> List[ChatChunk]:
     var chunks = List[ChatChunk]()
     var event = String("")
     var data_lines = List[String]()
@@ -77,7 +77,7 @@ def assemble_reply(chunks: List[ChatChunk]) -> String:
 # --------------------------------------------------------------------------- #
 
 
-def _frame(event: String, payload: String) -> ChatChunk:
+def _frame(event: String, payload: String) raises-> ChatChunk:
     if payload == "[DONE]":
         return ChatChunk(delta="", done=True)
     if payload.byte_length() == 0 or not matches_at(payload, 0, "{"):
